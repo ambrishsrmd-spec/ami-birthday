@@ -11,7 +11,7 @@ const CFG = {
   host: "Kashyap Family",
   phone: "917383800900",
   dress: null,
-  shareUrl: "https://files.instinct.com/m1ndqzz1rqa2-amis-birthday-invitation",
+  shareUrl: "https://ambrishsrmd-spec.github.io/ami-birthday/",
   music: null,
   // path of a music file; if null a soft built-in Happy Birthday tune is used
   photos: []
