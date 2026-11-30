@@ -262,3 +262,4 @@ section{animation:amifade .6s both}
 @media (prefers-reduced-motion:reduce){.ami-splash,.ami-mono,.ami-mono span:after,.ami-btn:after{animation:none}.rv-on .rv{opacity:1;transform:none}}
 .ami-card p{font-size:13.5px}
 @media (max-width:360px){#ami .ami-btn{padding:0 18px;font-size:15px}#ami .ami-h2{font-size:27px}}
+#ami-main{overflow:clip}
