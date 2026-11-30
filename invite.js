@@ -40,7 +40,8 @@ function init(root, photoList) {
   $("#ami-cards").innerHTML = cards.map(([ic, t, g2, tm]) => '<article class="ami-card" style="--g:' + g2 + '"><div class="ic">' + ic + "</div><small>You are invited to</small><h3>" + t + "</h3><p>Friday, 1 January 2027</p>" + (tm ? "<p><b>" + tm + "</b></p>" : '<p class="tba">Time to be shared soon</p>') + "<p>" + CFG.venue + "</p>" + (CFG.dress ? '<span class="pill">Dress code: ' + CFG.dress + "</span>" : "") + "</article>").join("");
   const g = $("#ami-gallery");
   if (CFG.photos.length) {
-    g.innerHTML = CFG.photos.map((p, i) => '<figure class="ph" style="margin-top:0;margin-bottom:0"><img ' + (i < 2 ? "" : 'loading="lazy" ') + 'decoding="async" alt="Photo ' + (i + 1) + '" src="' + p + '"></figure>').join("");
+    const DIM = [[720, 720], [480, 720], [405, 720], [540, 720], [540, 720], [720, 540], [540, 720], [405, 720]];
+    g.innerHTML = CFG.photos.map((p, i) => '<figure class="ph" style="margin-top:0;margin-bottom:0"><img width="' + (DIM[i] || [540, 720])[0] + '" height="' + (DIM[i] || [540, 720])[1] + '" ' + (i < 2 ? "" : 'loading="lazy" ') + 'decoding="async" alt="Photo ' + (i + 1) + '" src="' + p + '"></figure>').join("");
     $("#ami-photohint").textContent = "Swipe through " + CFG.photos.length + " memories \u2192";
   } else {
     $("#ami-gallery").hidden = true;
@@ -86,6 +87,19 @@ function init(root, photoList) {
   document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("ami-hidden", document.hidden));
   const target = new Date(CFG.start).getTime();
   const pad = (n2) => String(n2).padStart(2, "0");
+  const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const setv = (k, v) => {
+    const e = $("#cd-" + k);
+    v = String(v);
+    if (e.textContent !== v) {
+      if (!rm && /^\d/.test(e.textContent)) {
+        e.classList.remove("flip");
+        void e.offsetWidth;
+        e.classList.add("flip");
+      }
+      e.textContent = v;
+    }
+  };
   const tick = () => {
     const s = Math.floor((target - Date.now()) / 1e3);
     if (s <= 0) {
@@ -93,10 +107,10 @@ function init(root, photoList) {
       $("#ami-seeyou").textContent = "It's party time! \u{1F389}";
       return;
     }
-    $("#cd-d").textContent = Math.floor(s / 86400);
-    $("#cd-h").textContent = pad(Math.floor(s % 86400 / 3600));
-    $("#cd-m").textContent = pad(Math.floor(s % 3600 / 60));
-    $("#cd-s").textContent = pad(s % 60);
+    setv("d", Math.floor(s / 86400));
+    setv("h", pad(Math.floor(s % 86400 / 3600)));
+    setv("m", pad(Math.floor(s % 3600 / 60)));
+    setv("s", pad(s % 60));
   };
   tick();
   setInterval(tick, 1e3);
@@ -275,6 +289,7 @@ function init(root, photoList) {
   $$(".ami-pick").forEach((b) => b.addEventListener("click", () => {
     ans = b.dataset.ans;
     upd();
+    if (ans === "yes" && !rm) burst($("#ami-fx3"), 70);
   }));
   $("#ami-minus").addEventListener("click", () => {
     n = Math.max(1, n - 1);
@@ -296,6 +311,63 @@ function init(root, photoList) {
     }
   });
   upd();
+  const sp = $("#ami-splash");
+  if (sp) {
+    const t0 = performance.now();
+    const hide = () => setTimeout(() => {
+      sp.classList.add("out");
+      setTimeout(() => sp.remove(), 800);
+    }, Math.max(0, 1100 - (performance.now() - t0)));
+    Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 1800))]).then(hide, hide);
+  }
+  gift.addEventListener("click", () => {
+    try {
+      navigator.vibrate && navigator.vibrate([18, 50, 12]);
+    } catch (e) {
+    }
+    if (!rm) setTimeout(() => burst($("#ami-fx1"), 60), 380);
+  });
+  root.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest && e.target.closest(".ami-btn,.ami-pick,.ami-step button");
+    if (!b || rm) return;
+    const r = b.getBoundingClientRect(), s = document.createElement("span");
+    s.className = "rip";
+    s.style.cssText = "left:" + (e.clientX - r.left) + "px;top:" + (e.clientY - r.top) + "px";
+    b.appendChild(s);
+    setTimeout(() => s.remove(), 650);
+  }, { passive: true });
+  if ("IntersectionObserver" in window && !rm) {
+    const rvs = $$(".ami-sec .ami-eyebrow,.ami-sec .ami-h2,.ami-sec .ami-msg,.ami-map,.ami-venue-name,.ami-addr,.ami-row,.ami-host,.ami-choice,.ami-lbl,.ami-in,.ami-step,.ami-note,.ami-sign,.ami-count,.ami-swipehint,.ami-seeyou");
+    const rio = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add("in");
+        rio.unobserve(e.target);
+      }
+    }), { threshold: 0.12 });
+    rvs.forEach((el, i) => {
+      el.classList.add("rv");
+      el.style.setProperty("--i", i % 4);
+      rio.observe(el);
+    });
+    root.classList.add("rv-on");
+  }
+  const secs = $$(".ami-sec");
+  let pr = 0;
+  const pp = () => {
+    pr = 0;
+    const h = window.innerHeight;
+    secs.forEach((s) => {
+      const r = s.getBoundingClientRect();
+      if (r.bottom < -120 || r.top > h + 120) return;
+      s.style.setProperty("--p", ((r.top + r.height / 2 - h / 2) / h).toFixed(3));
+    });
+  };
+  if (!rm) {
+    window.addEventListener("scroll", () => {
+      if (!pr) pr = requestAnimationFrame(pp);
+    }, { passive: true });
+    pp();
+  }
 }
 export {
   CFG,
