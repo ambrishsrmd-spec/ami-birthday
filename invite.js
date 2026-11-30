@@ -9,7 +9,7 @@ const CFG = {
   venue: "Cidade De Daman Beach Resort",
   address: "Devka Beach Road, Nani Daman, Daman, 396210",
   host: "Kashyap Family",
-  phone: "917383800900",
+  phone: "917573840369",
   dress: null,
   shareUrl: "https://ambrishsrmd-spec.github.io/ami-birthday/",
   music: null,
@@ -28,7 +28,7 @@ function init(root, photoList) {
   const dest = q(CFG.venue + ", " + CFG.address);
   $("#ami-dir").href = "https://www.google.com/maps/dir/?api=1&destination=" + dest;
   $("#ami-viewmap").href = "https://www.google.com/maps/search/?api=1&query=" + dest;
-  $("#ami-cal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + q("Ami's Birthday Party") + "&dates=" + CFG.calStart + "/" + CFG.calEnd + "&ctz=" + q(CFG.tz) + "&location=" + q(CFG.venue + ", " + CFG.address) + "&details=" + q("Hosted by the " + CFG.host + ". Contact: +91 7383800900");
+  $("#ami-cal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + q("Ami's Birthday Party") + "&dates=" + CFG.calStart + "/" + CFG.calEnd + "&ctz=" + q(CFG.tz) + "&location=" + q(CFG.venue + ", " + CFG.address) + "&details=" + q("Hosted by the " + CFG.host + ". Contact: +91 7573840369");
   $("#ami-share").href = "https://wa.me/?text=" + q("You're invited to " + CFG.name + "'s birthday celebration! \u{1F388}\n" + dateTxt + "\n" + CFG.venue + "\n\n" + CFG.shareUrl);
   const cards = [
     ["\u{1F389}", "Birthday Celebration", "linear-gradient(160deg,#e58aa8,#b8476b)", "7:00 PM onwards"],
