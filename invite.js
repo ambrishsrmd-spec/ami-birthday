@@ -241,6 +241,7 @@ function init(root, photoList) {
   const reveal = () => {
     if (done) return;
     done = true;
+    $("#ami-main").classList.remove("pre");
     sc.classList.add("on");
     ts.style.transform = "";
     {
